@@ -1,0 +1,12 @@
+# Cache Python & VS Code
+__pycache__/
+*.py[cod]
+.vscode/
+
+# File output sementara dari demo GUI & lock file Excel
+Perhitungan_Manual_Uji_GUI.xlsx
+~$*.xlsx
+
+# File sistem operasi
+Thumbs.db
+.DS_Store
