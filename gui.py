@@ -16,9 +16,7 @@ from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
 from openpyxl.formatting.rule import ColorScaleRule
 
-# ==========================================
-# KONFIGURASI
-# ==========================================
+
 DATASET_CSV = "fitur_rimpang.csv"
 IMG_SIZE = (256, 256)
 FEATURE_COLS = [
@@ -29,7 +27,7 @@ FEATURE_COLS = [
 K_VALUES = [3, 5, 7, 9]
 CLASSES = ["Kunyit", "Lengkuas", "Kencur"]
 
-# Palet Warna UI Modern
+
 COLORS = {
     "bg": "#F0F4F8",
     "card": "#FFFFFF",
@@ -58,9 +56,7 @@ CLASS_BADGE_STYLE = {
 }
 
 
-# ==========================================
-# FUNGSI PENGOLAHAN CITRA & EKSTRAKSI FITUR
-# ==========================================
+
 def segment_rhizome(img_bgr):
     img_resized = cv2.resize(img_bgr, IMG_SIZE)
     hsv = cv2.cvtColor(img_resized, cv2.COLOR_BGR2HSV)
@@ -90,12 +86,12 @@ def extract_12_features(img_bgr):
     if contour is None or cv2.contourArea(contour) == 0:
         return None, img_resized, segmented
 
-    # 1. 6 Fitur Warna (HSV)
+  
     obj_pixels = hsv[mask == 255]
     h_mean, s_mean, v_mean = np.mean(obj_pixels, axis=0)
     h_std, s_std, v_std = np.std(obj_pixels, axis=0)
 
-    # 2. 4 Fitur Tekstur (GLCM)
+   
     x, y, w, h = cv2.boundingRect(contour)
     gray_seg = cv2.cvtColor(segmented, cv2.COLOR_BGR2GRAY)
     roi_gray = gray_seg[y:y+h, x:x+w]
@@ -108,7 +104,7 @@ def extract_12_features(img_bgr):
     energy = np.mean(graycoprops(glcm, 'energy'))
     homogeneity = np.mean(graycoprops(glcm, 'homogeneity'))
 
-    # 3. 2 Fitur Bentuk (Morfologi)
+
     area = cv2.contourArea(contour)
     perimeter = cv2.arcLength(contour, True)
     metric = (4 * np.pi * area) / (perimeter ** 2) if perimeter > 0 else 0.0
@@ -139,9 +135,7 @@ def open_file_os(filepath):
         subprocess.call(["xdg-open", filepath])
 
 
-# ==========================================
-# EXPORT EXCEL PERHITUNGAN MANUAL FOTO UJI
-# ==========================================
+
 def export_manual_excel_for_test(df_train, test_filename, test_feats, pred_label, output_path):
     wb = openpyxl.Workbook()
 
@@ -173,7 +167,7 @@ def export_manual_excel_for_test(df_train, test_filename, test_feats, pred_label
                     cell.fill = fill
                 cell.border = border_all
 
-    # --- SHEET 1: DATA LATIH & NORMALISASI MIN-MAX ---
+
     ws1 = wb.active
     ws1.title = "1_Data_Latih_Norm"
     ws1["A1"] = f"DATA LATIH ({len(df_train)} CITRA) & NORMALISASI MIN-MAX SCALER"
@@ -235,7 +229,7 @@ def export_manual_excel_for_test(df_train, test_filename, test_feats, pred_label
         style_range(ws1, 17, r, 28, r, font=font_regular, fill=fill)
     ws1.freeze_panes = "D8"
 
-    # --- SHEET 2: PERHITUNGAN MANUAL KNN UNTUK FOTO UJI ---
+
     ws2 = wb.create_sheet("2_Perhitungan_Manual_Uji")
     ws2["A1"] = f"PERHITUNGAN MANUAL KNN PER FITUR — FOTO UJI: {test_filename}"
     ws2["A1"].font = font_title
@@ -275,7 +269,7 @@ def export_manual_excel_for_test(df_train, test_filename, test_feats, pred_label
     style_range(ws2, 2, 6, 15, 6, font=font_bold, fill=fill_highlight)
     style_range(ws2, 17, 6, 28, 6, font=font_bold, fill=fill_highlight)
 
-    # Ringkasan Voting K=3, 5, 7, 9
+
     ws2["A8"] = "RINGKASAN VOTING TETANGGA TERDEKAT (RUMUS AKTIF):"
     ws2["A8"].font = font_bold
     for c_idx, h in enumerate(["Nilai K", "Kunyit", "Lengkuas", "Kencur", "Prediksi Mayoritas"], 2):
@@ -296,7 +290,7 @@ def export_manual_excel_for_test(df_train, test_filename, test_feats, pred_label
         ws2.cell(row=r, column=6, value=f'=IF(AND(C{r}>=D{r},C{r}>=E{r}),"Kunyit",IF(AND(D{r}>=C{r},D{r}>=E{r}),"Lengkuas","Kencur"))').alignment = align_c
         style_range(ws2, 2, r, 6, r, font=font_bold, fill=fill_green)
 
-    # Tabel Selisih Kuadrat Per Fitur
+
     ws2["A14"] = "TABEL PERHITUNGAN SELISIH KUADRAT PER FITUR: (X_latih_norm - X_uji_norm)^2"
     ws2["A14"].font = font_subtitle
     hdrs = (
@@ -355,10 +349,6 @@ def export_manual_excel_for_test(df_train, test_filename, test_feats, pred_label
 
     wb.save(output_path)
 
-
-# ==========================================
-# APLIKASI GUI TKINTER (MODERN DASHBOARD)
-# ==========================================
 class RimpangKNNApp:
     def __init__(self, root):
         self.root = root
@@ -375,7 +365,7 @@ class RimpangKNNApp:
             self.root.destroy()
             return
 
-        # Load dataset & fit MinMaxScaler
+        
         self.df = pd.read_csv(DATASET_CSV)
         self.scaler = MinMaxScaler()
         self.X_train_scaled = self.scaler.fit_transform(self.df[FEATURE_COLS])
@@ -395,7 +385,7 @@ class RimpangKNNApp:
         except Exception:
             pass
 
-        # Notebook & Tab Styling
+        
         style.configure("TNotebook", background=COLORS["card"], borderwidth=0)
         style.configure(
             "TNotebook.Tab",
@@ -411,7 +401,7 @@ class RimpangKNNApp:
             foreground=[("selected", COLORS["navy"])]
         )
 
-        # Treeview Table Styling
+
         style.configure(
             "Custom.Treeview",
             font=("Segoe UI", 10),
@@ -439,7 +429,7 @@ class RimpangKNNApp:
             foreground=[("selected", COLORS["navy"])]
         )
 
-        # Combobox & Progressbar Styling
+        
         style.configure("TCombobox", padding=5, font=("Segoe UI", 10))
         style.configure(
             "Prob.Horizontal.TProgressbar",
@@ -462,7 +452,7 @@ class RimpangKNNApp:
         btn.bind("<Leave>", on_leave)
 
     def _build_ui(self):
-        # === TOP HEADER BANNER ===
+        
         header = tk.Frame(self.root, bg=COLORS["navy"], height=68)
         header.pack(fill="x")
         header.pack_propagate(False)
@@ -498,13 +488,11 @@ class RimpangKNNApp:
         )
         badge_ds.pack(side="right", pady=4)
 
-        # === MAIN CONTAINER ===
+        
         main_frame = tk.Frame(self.root, bg=COLORS["bg"])
         main_frame.pack(fill="both", expand=True, padx=14, pady=12)
 
-        # ==========================================================
-        # PANEL KIRI: KONTROL, PREVIEW CITRA & HASIL KLASIFIKASI
-        # ==========================================================
+        
         left_panel = tk.Frame(
             main_frame, bg=COLORS["card"],
             highlightbackground=COLORS["border"], highlightthickness=1,
@@ -543,7 +531,7 @@ class RimpangKNNApp:
         )
         self.lbl_filename.pack(fill="x", pady=(0, 10))
 
-        # Pilihan Parameter K (Default K = 3)
+        
         k_row = tk.Frame(sec_ctrl, bg=COLORS["card"])
         k_row.pack(fill="x", pady=(0, 10))
         tk.Label(
@@ -585,7 +573,7 @@ class RimpangKNNApp:
 
         tk.Frame(left_panel, bg=COLORS["border"], height=1).pack(fill="x", padx=16, pady=8)
 
-        # Section 2: Preview Citra Asli & Segmentasi
+        
         sec_img = tk.Frame(left_panel, bg=COLORS["card"])
         sec_img.pack(fill="x", padx=16, pady=2)
 
@@ -597,7 +585,7 @@ class RimpangKNNApp:
         img_grid = tk.Frame(sec_img, bg=COLORS["card"])
         img_grid.pack(fill="x")
 
-        # Card Citra Asli
+        
         f_orig = tk.Frame(img_grid, bg="#F8FAFC", highlightbackground="#E2E8F0", highlightthickness=1, padx=6, pady=6)
         f_orig.pack(side="left", expand=True, fill="both", padx=(0, 5))
         tk.Label(f_orig, text="Citra Asli (256×256)", font=("Segoe UI", 9, "bold"), bg="#F8FAFC", fg=COLORS["text"]).pack(pady=(0, 4))
@@ -607,7 +595,7 @@ class RimpangKNNApp:
         )
         self.lbl_orig.pack()
 
-        # Card Hasil Segmentasi
+        
         f_seg = tk.Frame(img_grid, bg="#F8FAFC", highlightbackground="#E2E8F0", highlightthickness=1, padx=6, pady=6)
         f_seg.pack(side="right", expand=True, fill="both", padx=(5, 0))
         tk.Label(f_seg, text="Segmentasi (Otsu)", font=("Segoe UI", 9, "bold"), bg="#F8FAFC", fg=COLORS["text"]).pack(pady=(0, 4))
@@ -619,7 +607,7 @@ class RimpangKNNApp:
 
         tk.Frame(left_panel, bg=COLORS["border"], height=1).pack(fill="x", padx=16, pady=10)
 
-        # Section 3: Hasil Klasifikasi & Voting Bar
+        
         sec_res = tk.Frame(left_panel, bg=COLORS["card"])
         sec_res.pack(fill="both", expand=True, padx=16, pady=(0, 14))
 
@@ -640,7 +628,7 @@ class RimpangKNNApp:
         )
         self.lbl_pred.pack()
 
-        # Progress bar voting tiap kelas
+        
         self.prob_bars = {}
         self.prob_labels = {}
         for cls in CLASSES:
@@ -654,9 +642,7 @@ class RimpangKNNApp:
             self.prob_bars[cls] = pb
             self.prob_labels[cls] = lbl_val
 
-        # ==========================================================
-        # PANEL KANAN: TABEL PERHITUNGAN MANUAL (3 TAB)
-        # ==========================================================
+        
         right_panel = tk.Frame(
             main_frame, bg=COLORS["card"],
             highlightbackground=COLORS["border"], highlightthickness=1
@@ -666,7 +652,7 @@ class RimpangKNNApp:
         self.notebook = ttk.Notebook(right_panel)
         self.notebook.pack(fill="both", expand=True, padx=10, pady=10)
 
-        # Tab 1: 12 Fitur Asli & Normalisasi
+        
         tab1 = tk.Frame(self.notebook, bg=COLORS["card"])
         self.notebook.add(tab1, text="  1. Ekstraksi 12 Fitur & Normalisasi  ")
         self._add_tab_banner(
@@ -679,7 +665,7 @@ class RimpangKNNApp:
             col_width=115
         )
 
-        # Tab 2: Top-K Tetangga Terdekat
+        
         tab2 = tk.Frame(self.notebook, bg=COLORS["card"])
         self.notebook.add(tab2, text="  2. Top-K Tetangga Terdekat  ")
         self._add_tab_banner(
@@ -692,7 +678,7 @@ class RimpangKNNApp:
             col_width=145
         )
 
-        # Tab 3: Tabel Perhitungan Manual Per Fitur (Seperti di Excel)
+        
         tab3 = tk.Frame(self.notebook, bg=COLORS["card"])
         self.notebook.add(tab3, text="  3. Perhitungan Manual Per Fitur (Excel View)  ")
         self._add_tab_banner(
@@ -729,7 +715,7 @@ class RimpangKNNApp:
         hsb.pack(side="bottom", fill="x")
         tree.pack(fill="both", expand=True)
 
-        # Tag warna baris
+        
         tree.tag_configure("evenrow", background="#FFFFFF")
         tree.tag_configure("oddrow", background=COLORS["zebra"])
         tree.tag_configure("topkrow", background=COLORS["topk_bg"], foreground=COLORS["topk_fg"], font=("Segoe UI", 10, "bold"))
@@ -789,11 +775,11 @@ class RimpangKNNApp:
         self._show_cv_image(img_resized, self.lbl_orig)
         self._show_cv_image(segmented, self.lbl_seg)
 
-        # Normalisasi fitur uji
+        
         X_new_df = pd.DataFrame([feats])[FEATURE_COLS]
         X_new_scaled = self.scaler.transform(X_new_df)[0]
 
-        # Prediksi KNN
+        
         k = self.k_var.get()
         knn = KNeighborsClassifier(n_neighbors=k, metric='euclidean')
         knn.fit(self.X_train_scaled, self.y_train)
@@ -804,7 +790,7 @@ class RimpangKNNApp:
         self.current_pred = pred_label
         self.btn_excel.config(state="normal", bg=COLORS["amber"], fg="white")
 
-        # Update Banner Hasil Prediksi dengan Warna Kelas
+        
         badge_cfg = CLASS_BADGE_STYLE.get(pred_label, {"fg": COLORS["navy"], "bg": "#E0F2FE"})
         self.pred_banner.config(bg=badge_cfg["bg"], highlightbackground=badge_cfg["fg"])
         self.lbl_pred.config(
@@ -813,7 +799,7 @@ class RimpangKNNApp:
             bg=badge_cfg["bg"]
         )
 
-        # Update Progress Bar Voting tiap Kelas
+        
         prob_map = dict(zip(knn.classes_, probs))
         for cls in CLASSES:
             p = prob_map.get(cls, 0.0)
@@ -825,13 +811,13 @@ class RimpangKNNApp:
                 font=("Segoe UI", 9, "bold" if votes > 0 else "normal")
             )
 
-        # --- HITUNG SELISIH KUADRAT PER FITUR & JARAK EUCLIDEAN ---
+        
         sq_diffs = (self.X_train_scaled - X_new_scaled) ** 2
         sum_sq = np.sum(sq_diffs, axis=1)
         dists = np.sqrt(sum_sq)
         order = np.argsort(dists)
 
-        # --- ISI TAB 1: 12 FITUR ASLI & NORMALISASI ---
+        
         domains = ["Warna (HSV)"] * 6 + ["Tekstur (GLCM)"] * 4 + ["Bentuk (Morfologi)"] * 2
         self.tree_feat.delete(*self.tree_feat.get_children())
         for i, col in enumerate(FEATURE_COLS):
@@ -846,7 +832,7 @@ class RimpangKNNApp:
                 f"{X_new_scaled[i]:.4f}"
             ))
 
-        # --- ISI TAB 2: TOP-K TETANGGA TERDEKAT ---
+        
         self.tree_topk.delete(*self.tree_topk.get_children())
         for rank, idx in enumerate(order[:k], 1):
             self.tree_topk.insert("", "end", tags=("topkrow",), values=(
@@ -857,7 +843,7 @@ class RimpangKNNApp:
                 f"{dists[idx]:.4f}"
             ))
 
-        # --- ISI TAB 3: PERHITUNGAN MANUAL PER FITUR (URUT DARI TERDEKAT) ---
+       
         self.tree_manual.delete(*self.tree_manual.get_children())
         for rank, idx in enumerate(order, 1):
             if rank <= k:

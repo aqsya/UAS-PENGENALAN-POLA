@@ -5,7 +5,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.metrics import accuracy_score, classification_report, confusion_matrix
 
-# 1. Load dataset hasil ekstraksi
+
 df = pd.read_csv("fitur_rimpang.csv")
 FEATURE_COLS = [
     "H_mean", "H_std", "S_mean", "S_std", "V_mean", "V_std",
@@ -18,7 +18,7 @@ y = df["label"]
 k_list = [3, 5, 7, 9]
 splits = {"70:30": 0.3, "80:20": 0.2}
 
-# 2. Evaluasi Stratified Train-Test Split (70:30 & 80:20)
+
 acc_table = {k: {} for k in k_list}
 for split_name, test_sz in splits.items():
     X_train, X_test, y_train, y_test = train_test_split(
@@ -70,7 +70,7 @@ df_cv = pd.DataFrame(cv_rows)
 print("\n=== RINGKASAN STRATIFIED 5-FOLD CROSS VALIDATION ===")
 print(df_cv.to_string(index=False))
 
-# 4. Detail Model Terbaik (Split 80:20, K = 3)
+
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.2, random_state=42, stratify=y
 )

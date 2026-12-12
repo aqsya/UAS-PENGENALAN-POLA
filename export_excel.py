@@ -9,7 +9,7 @@ from openpyxl.utils import get_column_letter
 from openpyxl.chart import BarChart, Reference
 from openpyxl.formatting.rule import ColorScaleRule
 
-# --- KONFIGURASI ---
+
 INPUT_CSV = "fitur_rimpang.csv"
 OUTPUT_XLSX = "Perhitungan_Manual_KNN_Rimpang.xlsx"
 FEATURE_COLS = [
@@ -19,7 +19,7 @@ FEATURE_COLS = [
 ]
 K_VALUES = [3, 5, 7, 9]
 
-# --- 1. LOAD DATA & HITUNG EVALUASI UNTUK SHEET 4 ---
+
 df = pd.read_csv(INPUT_CSV)
 X = df[FEATURE_COLS]
 y = df["label"]
@@ -50,14 +50,14 @@ for split_name, test_size in {"80:20": 0.2, "70:30": 0.3}.items():
 
 eval_df = pd.DataFrame(eval_results)
 
-# Split 80:20 untuk simulasi perhitungan manual di Sheet 2 & 3
+
 X_train, X_test, y_train, y_test, fn_train, fn_test = train_test_split(
     X, y, filenames, test_size=0.2, stratify=y, random_state=42
 )
 train_df = pd.concat([fn_train, y_train, X_train], axis=1).reset_index(drop=True)
 test_df = pd.concat([fn_test, y_test, X_test], axis=1).reset_index(drop=True)
 
-# --- 2. INISIALISASI WORKBOOK & STYLING ---
+
 wb = openpyxl.Workbook()
 
 font_title = Font(name="Calibri", size=14, bold=True, color="1F4E78")
@@ -87,7 +87,7 @@ def style_range(ws, min_col, min_row, max_col, max_row, font=None, fill=None, bo
             if fill: cell.fill = fill
             if border: cell.border = border
 
-# --- SHEET 1: 1_Dataset_Asli ---
+
 ws1 = wb.active
 ws1.title = "1_Dataset_Asli"
 ws1["A1"] = f"DATASET EKSTRAKSI 12 FITUR CITRA RIMPANG ({len(df)} DATA)"
@@ -120,7 +120,7 @@ for idx, (label_s, func) in enumerate([("MIN", "MIN"), ("MAX", "MAX"), ("AVERAGE
 ws1.freeze_panes = "D4"
 ws1.auto_filter.ref = f"A3:O{len(df)+3}"
 
-# --- SHEET 2: 2_Normalisasi_MinMax ---
+
 ws2 = wb.create_sheet("2_Normalisasi_MinMax")
 ws2["A1"] = "NORMALISASI MIN-MAX SCALER (SPLIT 80:20 — FIT PADA DATA LATIH)"
 ws2["A1"].font = font_title
@@ -177,7 +177,7 @@ for idx, row in combined_df.iterrows():
 
 ws2.freeze_panes = "D8"
 
-# --- SHEET 3: 3_Perhitungan_Manual_KNN ---
+
 ws3 = wb.create_sheet("3_Perhitungan_Manual_KNN")
 ws3["A1"] = f"PERHITUNGAN MANUAL JARAK EUCLIDEAN KNN PER SETIAP FITUR (1 SAMPEL UJI vs {len(train_df)} DATA LATIH)"
 ws3["A1"].font = font_title
@@ -258,7 +258,7 @@ ws3.conditional_formatting.add(
 )
 ws3.freeze_panes = "D16"
 
-# --- SHEET 4: 4_Evaluasi_Model ---
+
 ws4 = wb.create_sheet("4_Evaluasi_Model")
 ws4["A1"] = "RINGKASAN EVALUASI MODEL KNN (EUCLIDEAN)"
 ws4["A1"].font = font_title

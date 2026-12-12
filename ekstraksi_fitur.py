@@ -5,7 +5,7 @@ import os
 from skimage.feature import graycomatrix, graycoprops
 from skimage.measure import regionprops
 
-# --- KONFIGURASI ---
+
 DATASET_DIR = "foto_dataset"
 CLASSES = ["Kunyit", "Lengkuas", "Kencur"]
 IMG_SIZE = (256, 256)
@@ -40,12 +40,12 @@ def extract_12_features(img_bgr):
     if contour is None or cv2.contourArea(contour) == 0:
         return None
 
-    # 1. 6 Fitur Warna (HSV pada area mask saja)
+   
     obj_pixels = hsv[mask == 255]
     h_mean, s_mean, v_mean = np.mean(obj_pixels, axis=0)
     h_std, s_std, v_std = np.std(obj_pixels, axis=0)
 
-    # 2. 4 Fitur Tekstur (GLCM pada bounding box objek)
+ 
     x, y, w, h = cv2.boundingRect(contour)
     gray_seg = cv2.cvtColor(segmented, cv2.COLOR_BGR2GRAY)
     roi_gray = gray_seg[y:y+h, x:x+w]
@@ -58,7 +58,7 @@ def extract_12_features(img_bgr):
     energy = np.mean(graycoprops(glcm, 'energy'))
     homogeneity = np.mean(graycoprops(glcm, 'homogeneity'))
 
-    # 3. 2 Fitur Bentuk (Morfologi)
+   
     area = cv2.contourArea(contour)
     perimeter = cv2.arcLength(contour, True)
     metric = (4 * np.pi * area) / (perimeter ** 2) if perimeter > 0 else 0.0
@@ -78,7 +78,7 @@ def extract_12_features(img_bgr):
         "Eccentricity": eccentricity
     }
 
-# --- PROSES SELURUH DATASET ---
+
 data_rows = []
 
 for cls in CLASSES:
